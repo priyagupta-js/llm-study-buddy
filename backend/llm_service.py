@@ -1,9 +1,11 @@
 
 import os
+from pathlib import Path
 from openai import AsyncOpenAI
 from dotenv import load_dotenv
 
-load_dotenv("backend/.env")
+# Load backend/.env relative to this file, so it works from any working directory
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY")
 NVIDIA_BASE_URL = os.getenv(
@@ -54,7 +56,8 @@ async def generate_response(messages: list):
         stream=False
     )
 
-    answer = response.choices[0].message.content or ""
+    choice = response.choices[0]
+    answer = choice.message.content or ""
 
     usage = None
 
@@ -68,5 +71,6 @@ async def generate_response(messages: list):
     return {
         "answer": answer,
         "model": MODEL_NAME,
+        "finish_reason": choice.finish_reason,
         "usage": usage
     }

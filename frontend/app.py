@@ -1,9 +1,27 @@
-
+import os
 import streamlit as st
 import requests
 
-BACKEND_URL = "http://127.0.0.1:8000"
+from pathlib import Path
+from dotenv import load_dotenv
 
+# Get the directory containing app.py
+BASE_DIR = Path(__file__).resolve().parent
+
+# Load frontend environment variables
+load_dotenv(BASE_DIR / ".env")
+
+# Read backend URL
+BACKEND_URL = os.getenv(
+    "BACKEND_URL",
+    "http://127.0.0.1:8000"
+).rstrip("/")
+
+# Validate configuration
+if not BACKEND_URL.startswith(("http://", "https://")):
+    st.error("Invalid BACKEND_URL configuration.")
+    st.stop()
+    
 st.set_page_config(
     page_title="LLM Study Buddy",
     page_icon="🤖",

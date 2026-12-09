@@ -76,7 +76,8 @@ async def chat(request: ChatRequest):
         }
 
     except Exception as error:
-        print(f"LLM request failed: {error}")
+        # Log the exception type too — a bare KeyError prints only the key name
+        print(f"LLM request failed: {type(error).__name__}: {error!r}")
 
         raise HTTPException(
             status_code=502,
